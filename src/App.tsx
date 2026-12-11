@@ -5,7 +5,7 @@ import { comma, digits, md, mdw, uid, won, workTime } from './format';
 import { notify, onNotify } from './notify';
 import { readReceipt } from './receipt';
 import { createCloudStore, readLocalItems, signInGoogle, signOutUser, watchAuth, type Store } from './store';
-import { CATEGORIES, DEFAULT_SETTINGS, type Expense, type Fixed, type FixedIncome, type Income, type Item, type Method, type Settings } from './types';
+import { CATEGORIES, DEFAULT_SETTINGS, type Expense, type ExpenseRating, type Fixed, type FixedIncome, type Income, type Item, type Method, type Settings } from './types';
 
 type Tab = 'home' | 'ledger' | 'fixed' | 'settings';
 type Status = 'loading' | 'signedout' | 'connecting' | 'cloud' | 'error';
@@ -202,6 +202,13 @@ function Home({ sum, settings, curKey, setKey, goSettings }: { sum: Summary; set
 }
 
 /* ---------------- 내역 ---------------- */
+const expenseRatingLabels: Record<ExpenseRating, string> = {
+  '+': '+ 늘리기',
+  '0': '0 유지하기',
+  '-': '− 줄이기',
+};
+const expenseRatings: ExpenseRating[] = ['+', '0', '-'];
+
 function Ledger({ sum, today, sharedHourlyRate, setKey, onEdit }: { sum: Summary; today: string; sharedHourlyRate: number; setKey: (k: string) => void; onEdit: (i: Expense | Income) => void }) {
   const [filter, setFilter] = useState<'all' | Method | 'income'>('all');
   const [sortByAmount, setSortByAmount] = useState(false);
@@ -265,6 +272,7 @@ function Ledger({ sum, today, sharedHourlyRate, setKey, onEdit }: { sum: Summary
                 {r.kind === 'expense' && showWorkTime && (
                   <small>약 {workTime(r.amount, sharedHourlyRate)}</small>
                 )}
+                {r.kind === 'expense' && r.rating && <small>{expenseRatingLabels[r.rating]}</small>}
               </span>
             </button>
           ))}
@@ -305,6 +313,7 @@ function EntrySheet({ init, onClose, save, remove }: {
   const [amount, setAmount] = useState(init.item?.amount ?? 0);
   const [category, setCategory] = useState(ex?.category ?? CATEGORIES[0]);
   const [method, setMethod] = useState<Method>(ex?.method ?? 'card');
+  const [rating, setRating] = useState<ExpenseRating | null>(ex?.rating ?? null);
   const [memo, setMemo] = useState(ex?.memo ?? inc?.title ?? '');
   const editing = !!init.item;
   const [scanMsg, setScanMsg] = useState('');
@@ -329,7 +338,7 @@ function EntrySheet({ init, onClose, save, remove }: {
   const submit = () => {
     if (amount <= 0) return notify('금액을 입력해 주세요.');
     const base = { id: init.item?.id ?? uid(), date, amount, who: init.item?.who ?? getMe(), createdAt: init.item?.createdAt ?? Date.now() };
-    if (type === 'expense') save({ ...base, kind: 'expense', category, memo: memo.trim(), method });
+    if (type === 'expense') save({ ...base, kind: 'expense', category, memo: memo.trim(), method, rating });
     else save({ ...base, kind: 'income', title: memo.trim() || '수입' });
     onClose();
   };
@@ -385,6 +394,19 @@ function EntrySheet({ init, onClose, save, remove }: {
         <label>{type === 'expense' ? '메모' : '수입 내용'}
           <input value={memo} placeholder={type === 'expense' ? '예) 마트 장보기' : '예) 상여금, 용돈'} onChange={e => setMemo(e.target.value)} />
         </label>
+        {type === 'expense' && (
+          <div role="group" aria-label="지출 평가">
+            <p className="hint">들인 시간과 얻은 만족을 생각하면, 이런 지출을 앞으로 어떻게 하고 싶나요?</p>
+            <div className="seg">
+              {expenseRatings.map(value => (
+                <button type="button" key={value} className={rating === value ? 'on' : ''} aria-pressed={rating === value}
+                  onClick={() => setRating(current => current === value ? null : value)}>
+                  {expenseRatingLabels[value]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="actions">
           {editing && <DeleteButton onDelete={() => { remove(init.item!.id); onClose(); }} />}
           <button onClick={onClose}>취소</button>

@@ -1,8 +1,10 @@
 export type Method = 'card' | 'cash';
+export type ExpenseRating = '+' | '0' | '-';
 
 export interface Expense {
   id: string; kind: 'expense'; date: string; amount: number;
   category: string; memo: string; method: Method; who: string; createdAt: number;
+  rating?: ExpenseRating | null;
 }
 export interface Income {
   id: string; kind: 'income'; date: string; amount: number;
