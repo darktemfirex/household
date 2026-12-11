@@ -204,19 +204,19 @@ function Home({ sum, settings, curKey, setKey, goSettings }: { sum: Summary; set
 /* ---------------- 내역 ---------------- */
 function Ledger({ sum, today, setKey, onEdit }: { sum: Summary; today: string; setKey: (k: string) => void; onEdit: (i: Expense | Income) => void }) {
   const [filter, setFilter] = useState<'all' | Method | 'income'>('all');
-  const [minAmount, setMinAmount] = useState('');
-  const [maxAmount, setMaxAmount] = useState('');
-  const min = minAmount === '' ? -Infinity : Number(minAmount);
-  const max = maxAmount === '' ? Infinity : Number(maxAmount);
-  const hasAmountFilter = minAmount !== '' || maxAmount !== '';
-  const invalidRange = min > max;
+  const [sortByAmount, setSortByAmount] = useState(false);
   const rows: (Expense | Income)[] = [
     ...(filter === 'income' ? [] : sum.expenses.filter(e => filter === 'all' || e.method === filter)),
     ...(filter === 'all' || filter === 'income' ? sum.incomes : []),
-  ].filter(r => !hasAmountFilter || (r.amount >= min && r.amount <= max))
-    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
-  const groups = new Map<string, (Expense | Income)[]>();
-  rows.forEach(r => groups.set(r.date, [...(groups.get(r.date) ?? []), r]));
+  ].sort((a, b) => (sortByAmount ? b.amount - a.amount : 0)
+    || b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+  const groups = new Map<string | null, (Expense | Income)[]>();
+  rows.forEach(r => {
+    const date = sortByAmount ? null : r.date;
+    const group = groups.get(date);
+    if (group) group.push(r);
+    else groups.set(date, [r]);
+  });
   const dday = sum.isCurrent ? daysBetween(today, sum.end) : null;
   const spent = sum.expenses.reduce((a, b) => a + b.amount, 0);
   const spentCard = sum.expenses.filter(e => e.method === 'card').reduce((a, b) => a + b.amount, 0);
@@ -235,37 +235,27 @@ function Ledger({ sum, today, setKey, onEdit }: { sum: Summary; today: string; s
           <button key={v} className={filter === v ? 'on' : ''} onClick={() => setFilter(v)}>{l}</button>
         ))}
       </div>
-      <div className="card ledger-amount-filter" role="group" aria-label="금액 필터">
-        <label>
-          최소 금액(원)
-          <input inputMode="numeric" placeholder="제한 없음" value={minAmount}
-            aria-invalid={invalidRange} onChange={e => setMinAmount(e.target.value.replace(/[^0-9]/g, ''))} />
-        </label>
-        <label>
-          최대 금액(원)
-          <input inputMode="numeric" placeholder="제한 없음" value={maxAmount}
-            aria-invalid={invalidRange} onChange={e => setMaxAmount(e.target.value.replace(/[^0-9]/g, ''))} />
-        </label>
-        <button type="button" disabled={!hasAmountFilter} onClick={() => { setMinAmount(''); setMaxAmount(''); }}>
-          초기화
+      <div className="ledger-sort">
+        <button type="button" aria-pressed={sortByAmount} onClick={() => setSortByAmount(active => !active)}>
+          높은 금액순
         </button>
-        {invalidRange && <p className="neg" role="alert">최소 금액은 최대 금액 이하여야 해요.</p>}
       </div>
-      {rows.length === 0 && !invalidRange && (
+      {rows.length === 0 && (
         <p className="empty" role="status">
-          {hasAmountFilter || filter !== 'all'
+          {filter !== 'all'
             ? '조건에 맞는 내역이 없어요.'
             : <>이 기간에 입력된 내역이 없어요.<br />아래 ＋ 입력 버튼으로 추가하세요.</>}
         </p>
       )}
       {[...groups].map(([d, list]) => (
-        <section className="card" key={d}>
-          <h4>{mdw(d)}</h4>
+        <section className="card" key={d ?? 'amount'}>
+          {d !== null && <h4>{mdw(d)}</h4>}
           {list.map(r => (
             <button className="item" key={r.id} onClick={() => onEdit(r)}>
               <div>
                 <b>{r.kind === 'expense' ? (r.memo || r.category) : r.title}</b>
                 <small>
+                  {sortByAmount && `${mdw(r.date)} · `}
                   {r.kind === 'expense' ? `${r.category} · ${r.method === 'card' ? '카드' : '현금/이체'}` : '수입'} · {r.who}
                 </small>
               </div>
