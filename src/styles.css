@@ -49,9 +49,9 @@ dl .total dt { color: var(--text); }
 .seg { display: flex; gap: 6px; margin-bottom: 12px; }
 .seg button { flex: 1; padding: 9px 4px; font-size: 14px; }
 .seg button.on, .chips button.on { background: var(--pri); border-color: var(--pri); color: #fff; }
-.ledger-sort { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.ledger-sort { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-bottom: 12px; }
 .ledger-sort button { padding: 8px 12px; font-size: 14px; }
-.ledger-sort button[aria-pressed=true] { background: var(--pri); border-color: var(--pri); color: #fff; }
+.ledger-sort button[aria-pressed="true"]:not([data-expense-rating]) { background: var(--pri); border-color: var(--pri); color: #fff; }
 .item { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; padding: 11px 0; gap: 10px; }
 .item:last-child { border-bottom: 0; }
 .item div { display: flex; flex-direction: column; } .item small { margin: 2px 0 0; }

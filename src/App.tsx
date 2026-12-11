@@ -212,11 +212,13 @@ const expenseRatings: ExpenseRating[] = ['+', '0', '-'];
 function Ledger({ sum, today, sharedHourlyRate, setKey, onEdit }: { sum: Summary; today: string; sharedHourlyRate: number; setKey: (k: string) => void; onEdit: (i: Expense | Income) => void }) {
   const [filter, setFilter] = useState<'all' | Method | 'income'>('all');
   const [sortByAmount, setSortByAmount] = useState(false);
+  const [reduceOnly, setReduceOnly] = useState(false);
   const showWorkTime = Number.isSafeInteger(sharedHourlyRate) && sharedHourlyRate > 0;
   const rows: (Expense | Income)[] = [
     ...(filter === 'income' ? [] : sum.expenses.filter(e => filter === 'all' || e.method === filter)),
     ...(filter === 'all' || filter === 'income' ? sum.incomes : []),
-  ].sort((a, b) => (sortByAmount ? b.amount - a.amount : 0)
+  ].filter(r => !reduceOnly || (r.kind === 'expense' && r.rating === '-'))
+    .sort((a, b) => (sortByAmount ? b.amount - a.amount : 0)
     || b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
   const groups = new Map<string | null, (Expense | Income)[]>();
   rows.forEach(r => {
@@ -247,10 +249,13 @@ function Ledger({ sum, today, sharedHourlyRate, setKey, onEdit }: { sum: Summary
         <button type="button" aria-pressed={sortByAmount} onClick={() => setSortByAmount(active => !active)}>
           높은 금액순
         </button>
+        <button type="button" data-expense-rating="-" aria-pressed={reduceOnly} onClick={() => setReduceOnly(active => !active)}>
+          줄이기만 보기
+        </button>
       </div>
       {rows.length === 0 && (
         <p className="empty" role="status">
-          {filter !== 'all'
+          {filter !== 'all' || reduceOnly
             ? '조건에 맞는 내역이 없어요.'
             : <>이 기간에 입력된 내역이 없어요.<br />아래 ＋ 입력 버튼으로 추가하세요.</>}
         </p>
