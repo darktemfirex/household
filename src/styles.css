@@ -56,6 +56,8 @@ dl .total dt { color: var(--text); }
 .item:last-child { border-bottom: 0; }
 .item div { display: flex; flex-direction: column; } .item small { margin: 2px 0 0; }
 .item > span { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ledger-expense-amount { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 2px 6px; }
+.item .ledger-expense-amount small { margin: 0; }
 .item.off { opacity: .5; }
 .empty { text-align: center; color: var(--sub); padding: 30px 0; line-height: 1.7; font-size: 14px; }
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { cycleKeyOf, daysBetween, shiftKey, summarize, todayStr, type Summary } from './calc';
-import { comma, digits, md, mdw, uid, won } from './format';
+import { comma, digits, md, mdw, uid, won, workTime } from './format';
 import { notify, onNotify } from './notify';
 import { readReceipt } from './receipt';
 import { createCloudStore, readLocalItems, signInGoogle, signOutUser, watchAuth, type Store } from './store';
@@ -111,7 +111,7 @@ export default function App() {
       )}
       <main>
         {tab === 'home' && <Home sum={sum} settings={settings} curKey={curKey} setKey={setKey} goSettings={() => setTab('settings')} />}
-        {tab === 'ledger' && <Ledger sum={sum} today={today} setKey={setKey} onEdit={it => setSheet({ type: it.kind as 'expense' | 'income', item: it })} />}
+        {tab === 'ledger' && <Ledger sum={sum} today={today} sharedHourlyRate={settings.sharedHourlyRate ?? 0} setKey={setKey} onEdit={it => setSheet({ type: it.kind as 'expense' | 'income', item: it })} />}
         {tab === 'fixed' && <FixedTab items={items} save={save} remove={remove} />}
         {tab === 'settings' && <IncomeTab items={items} settings={settings} save={save} remove={remove} status={status} user={user} store={store} />}
       </main>
@@ -202,9 +202,10 @@ function Home({ sum, settings, curKey, setKey, goSettings }: { sum: Summary; set
 }
 
 /* ---------------- 내역 ---------------- */
-function Ledger({ sum, today, setKey, onEdit }: { sum: Summary; today: string; setKey: (k: string) => void; onEdit: (i: Expense | Income) => void }) {
+function Ledger({ sum, today, sharedHourlyRate, setKey, onEdit }: { sum: Summary; today: string; sharedHourlyRate: number; setKey: (k: string) => void; onEdit: (i: Expense | Income) => void }) {
   const [filter, setFilter] = useState<'all' | Method | 'income'>('all');
   const [sortByAmount, setSortByAmount] = useState(false);
+  const showWorkTime = Number.isSafeInteger(sharedHourlyRate) && sharedHourlyRate > 0;
   const rows: (Expense | Income)[] = [
     ...(filter === 'income' ? [] : sum.expenses.filter(e => filter === 'all' || e.method === filter)),
     ...(filter === 'all' || filter === 'income' ? sum.incomes : []),
@@ -259,7 +260,12 @@ function Ledger({ sum, today, setKey, onEdit }: { sum: Summary; today: string; s
                   {r.kind === 'expense' ? `${r.category} · ${r.method === 'card' ? '카드' : '현금/이체'}` : '수입'} · {r.who}
                 </small>
               </div>
-              <span className={r.kind === 'income' ? 'pos' : ''}>{r.kind === 'income' ? '+' : '-'}{won(r.amount)}</span>
+              <span className={r.kind === 'income' ? 'pos' : 'ledger-expense-amount'}>
+                <span>{r.kind === 'income' ? '+' : '-'}{won(r.amount)}</span>
+                {r.kind === 'expense' && showWorkTime && (
+                  <small>약 {workTime(r.amount, sharedHourlyRate)}</small>
+                )}
+              </span>
             </button>
           ))}
         </section>
@@ -501,6 +507,7 @@ function IncomeTab({ items, settings, save, remove, status, user, store }: {
 
   const clamp = (n: number, max: number) => Math.min(max, Math.max(1, n || 1));
   const saveSettings = () => {
+    if (!Number.isSafeInteger(d.sharedHourlyRate ?? 0)) return notify('공동 환산 시급을 확인해 주세요.');
     save({ ...d, cardStartDay: clamp(d.cardStartDay, 28), updatedAt: Date.now() });
     localStorage.setItem(ME_KEY, me.trim() || '나');
     notify('저장했어요.');
@@ -532,9 +539,13 @@ function IncomeTab({ items, settings, save, remove, status, user, store }: {
       {edit && <IncomeSheet init={edit === 'new' ? undefined : edit} onClose={() => setEdit(null)} save={save} remove={remove} />}
 
       <section className="card form" style={{ marginTop: 16 }}>
-        <h3>카드·저축 설정</h3>
+        <h3>가계부 설정</h3>
         <label>카드 주기 시작일 <small>(14 → 14일~다음달 13일)</small><DaySelect max={28} value={d.cardStartDay} onChange={n => setD({ ...d, cardStartDay: n })} /></label>
         <label>월 저축 목표<AmountInput value={d.savingGoal} onChange={n => setD({ ...d, savingGoal: n })} /></label>
+        <label>공동 환산 시급 <small>(시간당)</small>
+          <AmountInput value={d.sharedHourlyRate ?? 0} onChange={n => setD({ ...d, sharedHourlyRate: n })} placeholder="미설정" />
+        </label>
+        <p className="hint">두 분이 같은 시급을 사용해 지출 금액을 일한 시간으로 환산해요. 비워두면 시간을 표시하지 않아요.</p>
         <label>이 기기 사용자 이름 <small>(내역에 표시)</small><input value={me} onChange={e => setMe(e.target.value)} placeholder="나 / 아내" /></label>
         <button className="primary wide" onClick={saveSettings}>저장</button>
       </section>

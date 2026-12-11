@@ -19,6 +19,7 @@ export interface FixedIncome {
 export interface Settings {
   id: 'settings'; kind: 'settings';
   salary: number; salaryDay: number; cardStartDay: number; savingGoal: number; updatedAt: number;
+  sharedHourlyRate?: number;
 }
 export type Item = Expense | Income | Fixed | FixedIncome | Settings;
 
