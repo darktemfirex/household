@@ -272,7 +272,9 @@ function Ledger({ sum, today, sharedHourlyRate, setKey, onEdit }: { sum: Summary
                 {r.kind === 'expense' && showWorkTime && (
                   <small>약 {workTime(r.amount, sharedHourlyRate)}</small>
                 )}
-                {r.kind === 'expense' && r.rating && <small>{expenseRatingLabels[r.rating]}</small>}
+                {r.kind === 'expense' && r.rating && (
+                  <small data-expense-rating={r.rating}>{expenseRatingLabels[r.rating]}</small>
+                )}
               </span>
             </button>
           ))}
@@ -399,7 +401,7 @@ function EntrySheet({ init, onClose, save, remove }: {
             <p className="hint">들인 시간과 얻은 만족을 생각하면, 이런 지출을 앞으로 어떻게 하고 싶나요?</p>
             <div className="seg">
               {expenseRatings.map(value => (
-                <button type="button" key={value} className={rating === value ? 'on' : ''} aria-pressed={rating === value}
+                <button type="button" key={value} data-expense-rating={value} aria-pressed={rating === value}
                   onClick={() => setRating(current => current === value ? null : value)}>
                   {expenseRatingLabels[value]}
                 </button>

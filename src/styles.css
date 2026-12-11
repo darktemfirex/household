@@ -58,6 +58,19 @@ dl .total dt { color: var(--text); }
 .item > span { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ledger-expense-amount { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 2px 6px; }
 .item .ledger-expense-amount small { margin: 0; }
+[data-expense-rating="-"] { --rating-color: #b91c1c; }
+[data-expense-rating="+"] { --rating-color: #1d4ed8; }
+[data-expense-rating="0"] { --rating-color: #15803d; }
+@media (prefers-color-scheme: dark) {
+  [data-expense-rating="-"] { --rating-color: #fca5a5; }
+  [data-expense-rating="+"] { --rating-color: #93c5fd; }
+  [data-expense-rating="0"] { --rating-color: #86efac; }
+}
+[data-expense-rating] { color: var(--rating-color); font-weight: 600; }
+button[data-expense-rating][aria-pressed="true"] {
+  border-color: var(--rating-color);
+  background: color-mix(in srgb, var(--rating-color) 14%, var(--card));
+}
 .item.off { opacity: .5; }
 .empty { text-align: center; color: var(--sub); padding: 30px 0; line-height: 1.7; font-size: 14px; }
 
