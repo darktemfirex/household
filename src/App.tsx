@@ -253,6 +253,16 @@ function Ledger({ sum, today, sharedHourlyRate, setKey, onEdit }: { sum: Summary
           줄이기만 보기
         </button>
       </div>
+      {reduceOnly && (
+        <section className="card" aria-live="polite">
+          <dl>
+            <div>
+              <dt>줄이기 지출 합계</dt>
+              <dd data-expense-rating="-">{won(rows.reduce((total, row) => total + row.amount, 0))}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
       {rows.length === 0 && (
         <p className="empty" role="status">
           {filter !== 'all' || reduceOnly
