@@ -49,6 +49,10 @@ dl .total dt { color: var(--text); }
 .seg { display: flex; gap: 6px; margin-bottom: 12px; }
 .seg button { flex: 1; padding: 9px 4px; font-size: 14px; }
 .seg button.on, .chips button.on { background: var(--pri); border-color: var(--pri); color: #fff; }
+.ledger-amount-filter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.ledger-amount-filter label { margin: 0; }
+.ledger-amount-filter button { padding: 11px 8px; font-size: 14px; }
+.ledger-amount-filter p { grid-column: 1 / -1; margin: 0; font-size: 13px; }
 .item { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; padding: 11px 0; gap: 10px; }
 .item:last-child { border-bottom: 0; }
 .item div { display: flex; flex-direction: column; } .item small { margin: 2px 0 0; }
