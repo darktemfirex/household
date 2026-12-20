@@ -72,6 +72,9 @@ button[data-expense-rating][aria-pressed="true"] {
   background: color-mix(in srgb, var(--rating-color) 14%, var(--card));
 }
 .item.off { opacity: .5; }
+.monthly-track { height: 8px; border-radius: 4px; background: var(--line); }
+.monthly-track span { display: block; height: 100%; border-radius: inherit; background: var(--pri); }
+.monthly-track-expense span { background: var(--neg); }
 .empty { text-align: center; color: var(--sub); padding: 30px 0; line-height: 1.7; font-size: 14px; }
 
 .fab { position: fixed; right: max(16px, calc(50% - 244px)); bottom: calc(76px + env(safe-area-inset-bottom)); background: var(--pri); color: #fff; border: 0; border-radius: 999px; padding: 14px 22px; font-weight: 700; box-shadow: 0 6px 18px rgba(37,99,235,.4); z-index: 5; }

@@ -3,11 +3,12 @@ import type { User } from 'firebase/auth';
 import { cycleKeyOf, daysBetween, shiftKey, summarize, todayStr, type Summary } from './calc';
 import { comma, digits, md, mdw, uid, won, workTime } from './format';
 import { notify, onNotify } from './notify';
+import { MonthlyTrend } from './MonthlyTrend';
 import { readReceipt } from './receipt';
 import { createCloudStore, readLocalItems, signInGoogle, signOutUser, watchAuth, type Store } from './store';
 import { CATEGORIES, DEFAULT_SETTINGS, type Expense, type ExpenseRating, type Fixed, type FixedIncome, type Income, type Item, type Method, type Settings } from './types';
 
-type Tab = 'home' | 'ledger' | 'fixed' | 'settings';
+type Tab = 'home' | 'ledger' | 'fixed' | 'settings' | 'trend';
 type Status = 'loading' | 'signedout' | 'connecting' | 'cloud' | 'error';
 
 const ME_KEY = 'household:me';
@@ -114,10 +115,11 @@ export default function App() {
         {tab === 'ledger' && <Ledger sum={sum} today={today} sharedHourlyRate={settings.sharedHourlyRate ?? 0} setKey={setKey} onEdit={it => setSheet({ type: it.kind as 'expense' | 'income', item: it })} />}
         {tab === 'fixed' && <FixedTab items={items} save={save} remove={remove} />}
         {tab === 'settings' && <IncomeTab items={items} settings={settings} save={save} remove={remove} status={status} user={user} store={store} />}
+        {tab === 'trend' && <MonthlyTrend items={items} today={today} />}
       </main>
-      {tab !== 'settings' && tab !== 'fixed' && <button className="fab" onClick={() => setSheet({ type: 'expense' })}>＋ 입력</button>}
+      {(tab === 'home' || tab === 'ledger') && <button className="fab" onClick={() => setSheet({ type: 'expense' })}>＋ 입력</button>}
       <nav>
-        {([['home', '홈'], ['ledger', '내역'], ['fixed', '고정비용'], ['settings', '고정수익']] as [Tab, string][]).map(([t, l]) => (
+        {([['home', '홈'], ['ledger', '내역'], ['fixed', '고정비용'], ['settings', '고정수익'], ['trend', '월간 추이']] as [Tab, string][]).map(([t, l]) => (
           <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{l}</button>
         ))}
       </nav>
