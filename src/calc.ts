@@ -70,7 +70,7 @@ export function summarize(items: Item[], s: Settings, key: string, today: string
   const cashSpent = expenses.filter(e => e.method === 'cash').reduce((a, b) => a + b.amount, 0);
   const cardVariable = expenses.filter(e => e.method === 'card').reduce((a, b) => a + b.amount, 0);
   const cardUsed = cardVariable + cardFixed;
-  const cardBudget = income - transferFixed - cashSpent - s.savingGoal;
+  const cardBudget = fixedIncome - transferFixed - cashSpent - s.savingGoal;
   const cardRemaining = cardBudget - cardUsed;
 
   const isCurrent = today >= start && today <= end;

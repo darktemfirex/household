@@ -53,4 +53,15 @@ describe('summarize', () => {
     expect(r.cardRemaining).toBe(r.cardBudget - 400000);
     expect(r.daysLeft).toBe(8);
   });
+  it('추가수입은 총수입에 합산하고 카드 한도에는 반영하지 않는다', () => {
+    const before = summarize(items, s, '2026-11', '2026-11-06');
+    const after = summarize([
+      ...items,
+      { id: 'bonus', kind: 'income', date: '2026-11-06', amount: 200000, title: '상여금', who: '나', createdAt: 0 },
+    ], s, '2026-11', '2026-11-06');
+    expect(after.extraIncome).toBe(200000);
+    expect(after.income).toBe(before.income + 200000);
+    expect(after.cardBudget).toBe(before.cardBudget);
+    expect(after.cardRemaining).toBe(before.cardRemaining);
+  });
 });

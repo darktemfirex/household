@@ -170,7 +170,6 @@ function Home({ sum, settings, curKey, setKey, goSettings }: { sum: Summary; set
           {sum.fixedIncomes.map((f, i) => (
             <div key={i}><dt>{f.name} <small>({md(f.date)}{f.received ? '' : ' 예정'})</small></dt><dd className="pos">+{won(f.amount)}</dd></div>
           ))}
-          <div><dt>기타 수입</dt><dd className="pos">+{won(sum.extraIncome)}</dd></div>
           <div><dt>고정비 (계좌이체·현금)</dt><dd className="neg">-{won(sum.transferFixed)}</dd></div>
           <div><dt>현금·이체 지출</dt><dd className="neg">-{won(sum.cashSpent)}</dd></div>
           <div><dt>저축 목표</dt><dd className="neg">-{won(sum.savingGoal)}</dd></div>

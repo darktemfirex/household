@@ -15,7 +15,7 @@ export function MonthlyTrend({ items, settings, today }: { items: Item[]; settin
     return {
       ...summary,
       fixedCost,
-      netIncome: summary.fixedIncome - fixedCost + summary.extraIncome,
+      netIncome: summary.income - fixedCost,
       spent: summary.cashSpent + summary.cardVariable,
     };
   });
