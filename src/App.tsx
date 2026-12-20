@@ -115,7 +115,7 @@ export default function App() {
         {tab === 'ledger' && <Ledger sum={sum} today={today} sharedHourlyRate={settings.sharedHourlyRate ?? 0} setKey={setKey} onEdit={it => setSheet({ type: it.kind as 'expense' | 'income', item: it })} />}
         {tab === 'fixed' && <FixedTab items={items} save={save} remove={remove} />}
         {tab === 'settings' && <IncomeTab items={items} settings={settings} save={save} remove={remove} status={status} user={user} store={store} />}
-        {tab === 'trend' && <MonthlyTrend items={items} today={today} />}
+        {tab === 'trend' && <MonthlyTrend items={items} settings={settings} today={today} />}
       </main>
       {(tab === 'home' || tab === 'ledger') && <button className="fab" onClick={() => setSheet({ type: 'expense' })}>＋ 입력</button>}
       <nav>
